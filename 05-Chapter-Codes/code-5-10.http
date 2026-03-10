@@ -1,0 +1,24 @@
+# Azure Video Indexer - Retrieve Video Insights and Captions
+# Replace the following placeholders:
+# - {region}: Your Video Indexer region (e.g., "trial", "westus2", "eastus")
+# - {accountId}: Your Video Indexer account ID
+# - {videoId}: The video ID returned from the upload operation
+# - {accessToken}: Your access token obtained from the Auth endpoint
+
+### Get Video Index (Insights)
+# Returns complete video analysis including faces, keywords, emotions, OCR, scenes, etc.
+GET https://api.videoindexer.ai/{region}/Accounts/{accountId}/Videos/{videoId}/Index
+Authorization: Bearer {accessToken}
+
+###
+
+### Get Video Captions
+# Returns video captions/subtitles in the specified format
+# Supported formats: vtt, srt, ttml, txt, csv
+GET https://api.videoindexer.ai/{region}/Accounts/{accountId}/Videos/{videoId}/Captions?format=vtt
+Authorization: Bearer {accessToken}
+
+# Note: These endpoints retrieve results after video indexing is complete.
+# The Index endpoint provides comprehensive AI-generated insights about the video content.
+# The Captions endpoint provides downloadable subtitle files in various formats.
+# Make sure the video state is "Processed" before calling these endpoints.

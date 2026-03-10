@@ -1,0 +1,19 @@
+# Azure Custom Vision Prediction API - Object Detection from URL
+# Replace the following placeholders:
+# - <your-endpoint>: Your Custom Vision prediction endpoint (e.g., your-resource.cognitiveservices.azure.com)
+# - {projectId}: Your Custom Vision project ID (GUID format)
+# - prod-v1: The published iteration name (can be different based on your published model)
+# - <your-prediction-key>: Your prediction API key from Azure portal
+
+POST https://<your-endpoint>/customvision/v3.0/Prediction/{projectId}/detect/iterations/prod-v1/url
+Prediction-Key: <your-prediction-key>
+Content-Type: application/json
+
+{
+  "Url": "https://example.org/test-scene.jpg"
+}
+
+# Note: This API endpoint detects objects in an image from a public URL using a trained Custom Vision object detection model.
+# The response will include detected objects with their bounding boxes, predicted tags, and confidence scores.
+# Bounding boxes are returned with normalized coordinates (left, top, width, height) relative to image dimensions.
+# To detect objects in a local image file, use the /image endpoint instead and send the image as binary data.

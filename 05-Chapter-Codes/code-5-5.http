@@ -1,0 +1,18 @@
+# Azure Custom Vision Prediction API - Image Classification from URL
+# Replace the following placeholders:
+# - <your-endpoint>: Your Custom Vision prediction endpoint (e.g., your-resource.cognitiveservices.azure.com)
+# - {projectId}: Your Custom Vision project ID (GUID format)
+# - {iterationName}: The published iteration name (e.g., Iteration1, Production)
+# - <your-prediction-key>: Your prediction API key from Azure portal
+
+POST https://<your-endpoint>/customvision/v3.0/Prediction/{projectId}/classify/iterations/{iterationName}/url
+Content-Type: application/json
+Prediction-Key: <your-prediction-key>
+
+{
+  "Url": "https://example.com/goku-image.jpg"
+}
+
+# Note: This API endpoint classifies an image from a public URL using a trained Custom Vision model.
+# The response will include predicted tags with confidence scores.
+# To classify a local image file, use the /image endpoint instead and send the image as binary data.

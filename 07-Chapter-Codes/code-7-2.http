@@ -1,0 +1,71 @@
+### Azure AI Search - Create Data Source and Indexer with AI Enrichment
+# This example demonstrates:
+# 1. Creating a data source pointing to Azure Blob Storage
+# 2. Creating an indexer that processes documents with AI skills and embeddings
+
+# Placeholder values - replace with your actual values:
+# - {service}: Your Azure AI Search service name
+# - {api-version}: API version (e.g., 2023-11-01)
+# - {admin-key}: Your Azure AI Search admin key
+# - {dsName}: Name for your data source
+# - {name}: Name for your indexer
+
+### 1. Create Data Source (Azure Blob Storage)
+# Data sources define where to pull documents from
+PUT https://{service}.search.windows.net/datasources('{dsName}')?api-version={api-version}
+Content-Type: application/json
+api-key: {admin-key}
+
+{
+  "name": "{dsName}",
+  "type": "azureblob",  # Supported types: azureblob, azuresql, cosmosdb, azuretable
+  "credentials": {
+    "connectionString": "DefaultEndpointsProtocol=..."  # Azure Storage connection string
+  },
+  "container": {
+    "name": "docs"  # Blob container name containing documents
+  }
+}
+
+###
+
+### 2. Create Indexer with AI Enrichment Pipeline
+# Indexers automatically extract, enrich, and index content from data sources
+PUT https://{service}.search.windows.net/indexers/{name}?api-version={api-version}
+Content-Type: application/json
+api-key: {admin-key}
+
+{
+  "name": "docs-indexer",
+  "dataSourceName": "{dsName}",           # Reference to data source created above
+  "targetIndexName": "docs-index",        # Target index for indexed documents
+  "skillsetName": "docs-skillset",        # AI skills for content enrichment
+  
+  # Schedule for automatic re-indexing
+  # PT15M = every 15 minutes (ISO 8601 duration format)
+  "schedule": {
+    "interval": "PT15M"
+  },
+  
+  # Field mappings: Map source fields to index fields
+  # Maps blob metadata to index fields
+  "fieldMappings": [
+    {
+      "sourceFieldName": "metadata_storage_name",  # Blob filename
+      "targetFieldName": "title"                   # Index field
+    }
+  ],
+  
+  # Output field mappings: Map enriched data from skillset to index
+  # Maps AI-enriched content (from skills) to index fields
+  "outputFieldMappings": [
+    {
+      "sourceFieldName": "/document/chunks/*",              # Text chunks from splitting skill
+      "targetFieldName": "content"                          # Content field in index
+    },
+    {
+      "sourceFieldName": "/document/chunks/*/embedding",    # Embeddings from vectorization skill
+      "targetFieldName": "contentVector"                    # Vector field in index
+    }
+  ]
+}

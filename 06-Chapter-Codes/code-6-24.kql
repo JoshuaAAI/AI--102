@@ -1,0 +1,32 @@
+// Azure AI Language - CLU Intent Distribution Analysis (KQL Query)
+// This Kusto Query Language (KQL) query analyzes Conversational Language Understanding (CLU) usage patterns
+// Use in Azure Log Analytics or Application Insights to monitor CLU performance
+
+// Prerequisites:
+// 1. Enable diagnostic logging for your Azure AI Language resource
+// 2. Configure logs to be sent to a Log Analytics workspace
+// 3. Ensure "AnalyzeConversations" operations are being logged
+
+// Query: Analyze CLU intent distribution by hour
+// This helps identify:
+// - Most frequent intents detected
+// - Average confidence scores per intent
+// - Usage patterns over time
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"  // Filter for Azure Cognitive Services logs
+| where OperationName has "AnalyzeConversations"           // Filter for CLU conversation analysis operations
+| extend props = parse_json(properties_s)                  // Parse JSON properties from log data
+| extend topIntent = tostring(props.topIntent), score = todouble(props.score)  // Extract top intent and confidence score
+| summarize count(), avg(score) by topIntent, bin(TimeGenerated, 1h)  // Aggregate by intent and 1-hour time buckets
+
+// Results include:
+// - topIntent: The detected intent name
+// - count_: Number of times this intent was detected in the time period
+// - avg_score: Average confidence score for this intent (0-1)
+// - TimeGenerated: The hourly time bucket
+
+// Use cases:
+// - Monitor which intents are most commonly triggered
+// - Identify low-confidence intents that may need model retraining
+// - Track usage patterns and peak hours
+// - Detect anomalies in intent distribution
